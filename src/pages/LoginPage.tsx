@@ -50,7 +50,9 @@ export default function LoginPage() {
         })
         const data = await getuserInfo.json();
         await dispatch(authActions.setUserInfo(data.user));
-        navigate("/");
+        setTimeout(() => {
+            navigate("/");
+        }, 1000)
     }
 
     return <div style={{

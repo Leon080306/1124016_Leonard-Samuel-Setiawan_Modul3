@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { LetterAvatar } from "../components/LetterAvatar";
 import { useNavigate } from "react-router";
 import FilterListIcon from '@mui/icons-material/FilterList';
+import type { Post } from "../type"
 
 type sortType = {
     sortBy: string;
@@ -63,21 +64,6 @@ export default function PostList() {
         });
 
     }, [filteredPost, sort]);
-
-
-    type Post = {
-        createdAt: string;
-        deletedAt: string;
-        id: string;
-        updatedAt: string;
-        content: string;
-        status: string;
-        title: string;
-        user: {
-            name: string;
-        };
-        userId: string;
-    }
 
     return (
         <div>

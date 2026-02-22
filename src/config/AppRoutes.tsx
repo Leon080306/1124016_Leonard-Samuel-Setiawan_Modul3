@@ -6,6 +6,8 @@ const HomePage = lazy(() => import('../pages/HomePage'));
 const PostPage = lazy(() => import('../pages/PostsList'));
 const PostDetail = lazy(() => import('../pages/PostDetail'));
 const LoginPage = lazy(() => import('../pages/LoginPage'));
+const AddPost = lazy(() => import('../pages/AddPost'));
+const EditPost = lazy(() => import('../pages/EditPost'));
 
 export const AppRoutes = () => {
     const { isLoading, userInfo } = useAppSelector(state => state.auth)
@@ -20,6 +22,9 @@ export const AppRoutes = () => {
         <Route path='/' element={<HomePage />}/>
         <Route path='/post' element={<PostPage />}/>
         <Route path='/post/:id' element={<PostDetail />}/>
+        <Route path='/post/add' element={<AddPost />}/>
+        {/* tanya ko hans pake useparams bener ga atau ada cara lebih baik */}
+        <Route path='/post/edit/:id' element={<EditPost />}/>
         <Route path='/login' element={<LoginPage />}/>
     </Routes>
 }
