@@ -1,70 +1,48 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import { useAppSelector } from "../hooks/useAppSelector"
-import type { Post } from "../type"
 import { Button, Card, CardActions, CardContent, CardHeader, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider, Typography } from "@mui/material";
 import { LetterAvatar } from "../components/LetterAvatar";
 import { Link, useNavigate } from "react-router";
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import { usePosts } from "../hooks/usePosts";
+import { useDeletePost } from "../hooks/useDeletePost";
 
 export default function HomePage() {
     const { userInfo } = useAppSelector(state => state.auth);
-    const [myPosts, setMyPosts] = useState<Post[]>([]);
     const [openConfirm, setOpenConfirm] = useState(false);
     const [deletePostId, setDeletePostId] = useState<string>("");
+    const { posts: postList, reload, postState } = usePosts();
+    const deletePost = useDeletePost();
     const navigate = useNavigate();
 
     useEffect(() => {
-        const getPosts = async () => {
-            const getUserPosts = await fetch("http://localhost:5173/api/post", {
-                method: "GET",
-                headers: {
-                    "content-type": "application/json"
-                },
-            })
-            const data: { records: Post[] } = await getUserPosts.json();
-            console.log(data.records);
-            setMyPosts(data.records.filter(post =>
-                post.userId === (userInfo?.id)
-            ));
+        if(postState !== "fulfilled") {
+            reload();
         }
-        getPosts();
     }, [])
 
+    const myPosts = useMemo(() => {
+        return postList.filter(post => 
+            post.userId === (userInfo?.id)).sort((a, b) => 
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }, [postList, userInfo])
+
     const handleDelete = async (postId: string) => {
-        const response = await fetch("http://localhost:5173/api/post/" + postId, {
-            method: "DELETE",
-            headers: {
-                "content-type": "application/json"
-            },
-            body: JSON.stringify({
-                postId,
-            }),
-        })
-
-        const data = await response.json();
-        if (response.status !== 200) {
-            alert("Failed to create post: " + data.message);
-            return;
+        if(await deletePost(postId)) {
+            reload();
+            setOpenConfirm(false);
         }
+    }
 
-        setOpenConfirm(false);
-
-        const getPosts = async () => {
-            const getUserPosts = await fetch("http://localhost:5173/api/post", {
-                method: "GET",
-                headers: {
-                    "content-type": "application/json"
-                },
-            })
-            const data: { records: Post[] } = await getUserPosts.json();
-            console.log(data.records);
-            setMyPosts(data.records.filter(post =>
-                post.userId === (userInfo?.id)
-            ));
-        }
-        getPosts();
+    if (postState === "loading" || postState === "pending") {
+        return (
+            <Typography sx={{ textAlign: "center", marginTop: 4 }}>
+                Loading posts...
+            </Typography>
+        );
     }
 
     return <div style={{
@@ -90,12 +68,12 @@ export default function HomePage() {
             display: "flex",
             flexWrap: "wrap",
             justifyContent: "start",
-            gap: "48px",
+            gap: "57px"
         }}>
             {myPosts.map((post) => (
                 <Card
                     key={post.id} sx={{
-                        width: 450,
+                        width: 443,
                         height: 200,
                         boxShadow: 5,
                         cursor: "pointer",
@@ -159,7 +137,7 @@ export default function HomePage() {
             <DialogTitle>Delete Post?</DialogTitle>
             <DialogContent>
                 <DialogContentText>
-                    This action cannot be undone. Are you sure you want to delete this post?
+                    This action cannot be undone. Are you sure you want to delete this menu?
                 </DialogContentText>
             </DialogContent>
             <DialogActions>

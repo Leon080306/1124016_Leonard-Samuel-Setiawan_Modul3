@@ -1,38 +1,25 @@
 import { Alert, Button, Paper, Slide, Snackbar, TextField } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useCreatePost } from "../hooks/useCreatePost";
+import { usePosts } from "../hooks/usePosts";
 
 export default function AddPost() {
     const [showAlert, setShowAlert] = useState(false);
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
+    const {reload} = usePosts();
+    const createPost = useCreatePost();
     const navigate = useNavigate();
 
     const addPost = async () => {
-        const postStatus = "published";
-
-        const response = await fetch("http://localhost:5173/api/post", {
-            method: "POST",
-            headers: {
-                "content-type": "application/json"
-            },
-            body: JSON.stringify({
-                title,
-                content,
-                postStatus
-            }),
-        })
-
-        const data = await response.json();
-        if (response.status !== 200) {
-            alert("Failed to create post: " + data.message);
-            return;
+        if(await createPost({ title, content })) {
+            setShowAlert(true);
+            reload();
+            setTimeout(() => {
+                navigate("/");
+            }, 1000)
         }
-
-        setShowAlert(true);
-        setTimeout(() => {
-            navigate("/");
-        }, 1000)
     }
 
     return <div>
@@ -66,6 +53,7 @@ export default function AddPost() {
                         }} onChange={(e) => {
                             { setTitle(e.target.value) }
                         }} />
+
                         <TextField
                             id="filled-multiline-static"
                             label="Content"

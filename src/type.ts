@@ -18,3 +18,15 @@ export type Post = {
     };
     userId: string;
 }
+
+export type AsyncDataState = 'pending' | 'loading' | 'fulfilled' | 'error';
+
+export type CreatePostPayload = {
+    title: string;
+    content: string;
+}
+
+export type EditPostPayload = {
+    title: string;
+    postId?: string;
+}

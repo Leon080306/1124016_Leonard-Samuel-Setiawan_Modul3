@@ -1,6 +1,8 @@
 import { Alert, Button, Paper, Slide, Snackbar, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { useEditPost } from "../hooks/useEditPost";
+import { usePosts } from "../hooks/usePosts";
 
 export default function EditPost() {
     const [showAlert, setShowAlert] = useState(false);
@@ -8,31 +10,17 @@ export default function EditPost() {
     const [content, setContent] = useState("");
     const navigate = useNavigate();
     const { id } = useParams();
+    const createEditPost = useEditPost();
+    const {reload} = usePosts();
 
     const editPost = async () => {
-        const postStatus = "published";
-
-        const response = await fetch("http://localhost:5173/api/post/" + id, {
-            method: "PUT",
-            headers: {
-                "content-type": "application/json"
-            },
-            body: JSON.stringify({
-                title,
-                postStatus
-            }),
-        })
-
-        const data = await response.json();
-        if (response.status !== 200) {
-            alert("Failed to create post: " + data.message);
-            return;
+        if (await createEditPost({ title, postId: id })) {
+            setShowAlert(true);
+            reload();
+            setTimeout(() => {
+                navigate("/");
+            }, 1000)
         }
-
-        setShowAlert(true);
-        setTimeout(() => {
-            navigate("/");
-        }, 1000)
     }
 
     useEffect(() => {

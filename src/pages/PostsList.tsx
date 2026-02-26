@@ -1,9 +1,9 @@
 import { Card, CardContent, CardHeader, Divider, FormControl, FormControlLabel, FormGroup, FormLabel, Radio, RadioGroup, SpeedDial, TextField, Typography } from "@mui/material";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { LetterAvatar } from "../components/LetterAvatar";
 import { useNavigate } from "react-router";
 import FilterListIcon from '@mui/icons-material/FilterList';
-import type { Post } from "../type"
+import { usePosts } from "../hooks/usePosts";
 
 type sortType = {
     sortBy: string;
@@ -11,24 +11,16 @@ type sortType = {
 }
 
 export default function PostList() {
-    const [postList, setPostList] = useState<Post[]>([]);
     const [isFabOpen, setIsFabOpen] = useState(false);
     const [searchTitle, setSearchTitle] = useState("");
     const [sort, setSort] = useState<sortType | undefined>();
+    const { posts: postList, state, reload } = usePosts();
     const navigate = useNavigate();
 
     useEffect(() => {
-        const reloadPostList = async () => {
-            const response = await fetch("http://localhost:5173/api/post");
-            if (response.status !== 200) {
-                alert("Failed to fetch post");
-                return;
-            }
-            const data = await response.json();
-            setPostList(data.records);
-            console.log(data.records);
+        if(state !== "fulfilled") {
+            reload();
         }
-        reloadPostList();
     }, [])
 
     const filteredPost = useMemo(() => {
@@ -64,6 +56,14 @@ export default function PostList() {
         });
 
     }, [filteredPost, sort]);
+
+    if (state === "loading" || state === "pending") {
+        return (
+            <Typography sx={{ textAlign: "center", marginTop: 4 }}>
+                Loading posts...
+            </Typography>
+        );
+    }
 
     return (
         <div>
