@@ -20,13 +20,13 @@ import { Layout } from './components/Layout';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <CssBaseline />
-      <Provider store={store}>
-        <BrowserRouter>
-          <Layout>
-            <AppRoutes />
-          </Layout>
-        </BrowserRouter>
-      </Provider>
+    <Provider store={store}>
+      <BrowserRouter>
+        <Layout>
+          <AppRoutes />
+        </Layout>
+      </BrowserRouter>
+    </Provider>
   </StrictMode>
 )
 

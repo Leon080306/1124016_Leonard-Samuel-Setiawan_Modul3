@@ -14,11 +14,11 @@ export default function PostList() {
     const [isFabOpen, setIsFabOpen] = useState(false);
     const [searchTitle, setSearchTitle] = useState("");
     const [sort, setSort] = useState<sortType | undefined>();
-    const { posts: postList, state, reload } = usePosts();
+    const { posts: postList, postState, reload } = usePosts();
     const navigate = useNavigate();
 
     useEffect(() => {
-        if(state !== "fulfilled") {
+        if(postState !== "fulfilled") {
             reload();
         }
     }, [])
@@ -57,7 +57,7 @@ export default function PostList() {
 
     }, [filteredPost, sort]);
 
-    if (state === "loading" || state === "pending") {
+    if (postState === "loading" || postState === "pending") {
         return (
             <Typography sx={{ textAlign: "center", marginTop: 4 }}>
                 Loading posts...

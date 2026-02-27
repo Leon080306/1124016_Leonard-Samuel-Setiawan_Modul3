@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { Alert, Button, Paper, Slide, Snackbar, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -11,7 +12,7 @@ export default function EditPost() {
     const navigate = useNavigate();
     const { id } = useParams();
     const createEditPost = useEditPost();
-    const {reload} = usePosts();
+    const { posts, reload } = usePosts();
 
     const editPost = async () => {
         if (await createEditPost({ title, postId: id })) {
@@ -24,15 +25,10 @@ export default function EditPost() {
     }
 
     useEffect(() => {
-        const fetchData = async () => {
-            const response = await fetch(`/api/post/${id}`);
-            const data = await response.json();
-            if (!response.ok) return;
-
-            setTitle(data.title);
-            setContent(data.content);
-        };
-        fetchData();
+        const currentPost = posts.find(post => post.id === id);
+        if(!currentPost) return;
+        setTitle(currentPost.title);
+        setContent(currentPost.content);
     }, [id]);
 
 

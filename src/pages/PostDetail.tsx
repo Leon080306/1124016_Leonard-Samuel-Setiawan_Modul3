@@ -1,6 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useNavigate, useParams } from "react-router";
 import { useEffect, useState } from "react";
 import { Alert, Button } from "@mui/material";
+import { usePosts } from "../hooks/usePosts";
 
 type Post = {
     content: string
@@ -19,6 +21,7 @@ type Post = {
 export default function PostDetail() {
     const { id } = useParams();
     const [post, setPost] = useState<Post>();
+    const { posts } = usePosts();
 
     const navigate = useNavigate();
 
@@ -27,17 +30,10 @@ export default function PostDetail() {
     }
 
     useEffect(() => {
-        const fetchDate = async () => {
-            const response = await fetch(`/api/post/${id}`);
-            const data = await response.json();
-            setPost(data);
-            if(!response.ok) {
-                setPost(undefined);
-                return;
-            }
-        }
-        fetchDate();
-    }, [id])
+        const currentPost = posts.find(post => post.id === id);
+        if(!currentPost) return;
+        setPost(currentPost);
+    }, [id]);
 
     if(!post) {
         setTimeout(() => {
